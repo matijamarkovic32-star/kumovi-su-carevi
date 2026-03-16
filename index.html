@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kumovi su carevi</title>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: system-ui, sans-serif;
+      font-size: 2rem;
+    }
+    
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-50px);
+      }
+    }
+    
+    #output {
+      transition: transform 0.05s ease-out;
+    }
+    
+    #output.bouncing {
+      animation: bounce 0.6s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="output">kumovi su carevi</div>
+
+  <script>
+    const colors = ["red", "green", "blue"];
+    const output = document.getElementById("output");
+    let index = 0;
+    let x = 0;
+    let y = 0;
+    const step = 20;
+
+    setInterval(() => {
+      output.style.color = colors[index % colors.length];
+      index += 1;
+    }, 3000);
+
+    const keys = {};
+
+    document.addEventListener("keydown", (event) => {
+      keys[event.code] = true;
+
+      if (event.code === "Space") {
+        event.preventDefault();
+        
+        const startTime = Date.now();
+        const bounceDuration = 600;
+        
+        const bounce = () => {
+          const elapsed = Date.now() - startTime;
+          const progress = Math.min(elapsed / bounceDuration, 1);
+          
+          // Smooth ease-in-out bounce
+          let bounceOffset = 0;
+          if (progress < 0.5) {
+            bounceOffset = -50 * (progress / 0.5);
+          } else {
+            bounceOffset = -50 * ((1 - progress) / 0.5);
+          }
+          
+          output.style.transform = `translate(${x}px, ${y + bounceOffset}px)`;
+          
+          if (progress < 1) {
+            requestAnimationFrame(bounce);
+          }
+        };
+        
+        bounce();
+      }
+    });
+
+    document.addEventListener("keyup", (event) => {
+      keys[event.code] = false;
+    });
+
+    setInterval(() => {
+      if (keys["KeyW"]) y -= step;
+      if (keys["KeyA"]) x -= step;
+      if (keys["KeyS"]) y += step;
+      if (keys["KeyD"]) x += step;
+
+      output.style.transform = `translate(${x}px, ${y}px)`;
+    }, 30);
+  </script>
+</body>
+</html>
